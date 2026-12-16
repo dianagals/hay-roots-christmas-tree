@@ -223,6 +223,17 @@ body #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
 @media(pointer:coarse){#dragGuide{max-width:calc(100% - 88px);white-space:normal}}
 @media(prefers-reduced-motion:reduce){#dragGuide,#alt{transition:none}}
 </style>
+<style id="hr-verified-publishing">
+#verifyOrnament{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(380px,94vw);max-height:92dvh;overflow:auto;padding:20px;border:1px solid #fff9;border-radius:26px;background:#fffffff5;color:#172334;text-align:center;box-shadow:0 12px 50px #08163238}
+#verifyOrnament::backdrop{background:#07102188;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#verifyOrnament h2{margin:0 0 8px;font-size:21px;font-weight:600;letter-spacing:-.4px}
+#verifyOrnament p{margin:0 0 12px;line-height:1.45;font-size:14px;color:#465262}
+#turnstileBox{display:flex;justify-content:center;align-items:center;width:100%;margin-inline:auto}
+#turnstileBox>div{max-width:100%}
+#verifyCancel{border:1px solid #d6dbe2;border-radius:22px;background:#fff;color:#172334;padding:10px 24px;font-size:14px;cursor:pointer;margin-top:12px;touch-action:manipulation}
+#verifyCancel:disabled{opacity:.5;cursor:default}
+#verifyCancel[hidden]{display:none}
+</style>
 </head>
 <body><button id="snap" aria-label="Take a Story photo" title="Take a Story photo" disabled><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6.5h4L9 4h6l2 2.5h4q1 0 1 2V18q0 2-2 2H4q-2 0-2-2V8.5q0-2 1-2Z"/><circle cx="12" cy="13" r="4.3"/></svg></button>
 <dialog id="post" aria-label="Your Christmas postcard"><div class="top"><strong>Your postcard</strong><small>STORY · 9:16</small><button aria-label="Close postcard" id="dismiss">×</button></div>
@@ -258,6 +269,12 @@ body #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
 </section>
 <canvas id="slots" hidden></canvas><div class="bar off" id="bar"><canvas id="handle" width="60" height="60" style="touch-action:none;cursor:grab;width:46px;height:46px"></canvas><span id="instruction">Tap a spot or drag your ornament</span><button id="jump">Find spot</button><button id="cancel">Cancel</button></div>
 <div id="tip"></div><div id="toast"></div>
+<dialog id="verifyOrnament" aria-labelledby="verifyHeading">
+ <h2 id="verifyHeading">One quick check</h2>
+ <p id="verifyStatus" role="status" aria-live="polite">Verifying your request…</p>
+ <div id="turnstileBox"></div>
+ <button id="verifyCancel" type="button">Cancel</button>
+</dialog>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -5225,7 +5242,7 @@ function startPlacing(){tiltGoal=tilt=0;dismissGuide();zoomTo(Math.max(1,goal));
 function stopPlacing(){dirty=true;placing=false;if(moving!=null){orn[moving].hidden=false;rebuildAt(moving);moving=null}if(ghost){tree.remove(ghost);ghost=null}target=-1;endPlacement();$('#bar').classList.add('off');$('#plus').classList.remove('off')}
 $('#go').addEventListener('click',()=>{if(editing!=null){saveEdit()}else startPlacing()});
 $('#cancel').addEventListener('click',stopPlacing);$('#cedit').addEventListener('click',closePanel);
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(placing)stopPlacing();else closePanel()}if(e.key==='ArrowDown'||e.key==='PageDown')tgtY=Math.min(camMax,tgtY+8);if(e.key==='ArrowUp'||e.key==='PageUp')tgtY=Math.max(camMin,tgtY-8)});
+addEventListener('keydown',e=>{if($('#verifyOrnament').open)return;if(e.key==='Escape'){if(placing)stopPlacing();else closePanel()}if(e.key==='ArrowDown'||e.key==='PageDown')tgtY=Math.min(camMax,tgtY+8);if(e.key==='ArrowUp'||e.key==='PageUp')tgtY=Math.max(camMin,tgtY-8)});
 const el=renderer.domElement;
 handle.onpointerdown=e=>{if(e.button!==0||!placing)return;e.preventDefault();clearGrab();el.setPointerCapture(e.pointerId);contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});carry(e)};
 function ndc(e){const r=el.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1))}
@@ -5401,6 +5418,79 @@ const online=true;
 const endpoint='https://gbufqtweztbddmhtupjp.supabase.co/rest/v1/ornaments';
 const apiKey='sb_publishable_uCJnWa0Ks8KRpwHNzVv8PA_3pvEhOGI';
 const headers={apikey:apiKey,'Content-Type':'application/json'};
+const hangEndpoint='https://gbufqtweztbddmhtupjp.supabase.co/functions/v1/hang-ornament';
+const turnstileSiteKey='0x4AAAAAAGzH6KAL2fPeMcdL';
+const turnstileDialog=$('#verifyOrnament'),turnstileBox=$('#turnstileBox'),verifyStatus=$('#verifyStatus'),verifyCancel=$('#verifyCancel');
+let turnstileLoad=null,deviceId=null;
+function browserId(){
+ if(deviceId)return deviceId;
+ try{deviceId=localStorage.getItem('hayroots-tree-device-v1')}catch{}
+ if(!deviceId||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(deviceId)){
+  deviceId=crypto.randomUUID();try{localStorage.setItem('hayroots-tree-device-v1',deviceId)}catch{}
+ }
+ return deviceId;
+}
+function loadTurnstile(){
+ if(window.turnstile?.render)return Promise.resolve(window.turnstile);
+ if(turnstileLoad)return turnstileLoad;
+ turnstileLoad=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');let done=false;
+  const finish=err=>{if(done)return;done=true;clearTimeout(timer);delete window.hrTreeTurnstileReady;if(err){script.remove();reject(err)}else resolve(window.turnstile)};
+  const timer=setTimeout(()=>finish(new Error('Verification could not load. Check your connection.')),18000);
+  window.hrTreeTurnstileReady=()=>finish(window.turnstile?.render?null:new Error('Verification could not load.'));
+  script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=hrTreeTurnstileReady';
+  script.async=true;script.onerror=()=>finish(new Error('Verification could not load. Check your connection.'));
+  document.head.appendChild(script);
+ }).catch(e=>{turnstileLoad=null;throw e});
+ return turnstileLoad;
+}
+async function verifyAndPost(i,o){
+ let widget=null,api=null;
+ turnstileBox.replaceChildren();verifyStatus.textContent='Verifying your request…';verifyCancel.disabled=false;verifyCancel.hidden=false;
+ turnstileDialog.showModal();
+ try{
+  const token=await new Promise((resolve,reject)=>{
+   let settled=false;
+   const finish=(err,value)=>{if(settled)return;settled=true;clearTimeout(timer);verifyCancel.disabled=true;if(err)reject(err);else resolve(value)};
+   const timer=setTimeout(()=>finish(new Error('Verification timed out. Please try again.')),120000);
+   verifyCancel.onclick=()=>finish(new Error('Verification cancelled'));
+   turnstileDialog.oncancel=e=>{e.preventDefault();if(!verifyCancel.disabled)finish(new Error('Verification cancelled'))};
+   loadTurnstile().then(ts=>{
+    if(settled)return;api=ts;
+    widget=api.render(turnstileBox,{
+     sitekey:turnstileSiteKey,action:'hang_ornament',theme:'light',language:'en',
+     appearance:'interaction-only',size:turnstileBox.clientWidth<300?'compact':'flexible',
+     'response-field':false,retry:'never',
+     callback:token=>finish(null,token),
+     'before-interactive-callback':()=>{if(!settled)verifyStatus.textContent='Complete the security check to hang your ornament.'},
+     'error-callback':()=>{finish(new Error('Verification failed. Please try again.'));return true},
+     'expired-callback':()=>finish(new Error('Verification expired. Please try again.')),
+     'timeout-callback':()=>finish(new Error('Verification timed out. Please try again.')),
+     'unsupported-callback':()=>finish(new Error('This browser cannot complete the security check.'))
+    });
+   }).catch(err=>finish(err));
+  });
+  if(widget!==null){api.remove(widget);widget=null}
+  verifyStatus.textContent='Hanging your ornament…';verifyCancel.hidden=true;
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+  let response;
+  try{response=await fetch(hangEndpoint,{method:'POST',headers,signal:controller.signal,body:JSON.stringify({slot:i,ornament_type:o.type,color:o.color,wish:o.text||'',device_id:browserId(),token})})}
+  catch{throw Error('Connection interrupted. Reload to check your ornament.')}
+  finally{clearTimeout(timeout)}
+  const result=await response.json().catch(()=>({}));
+  if(response.ok&&result.code==='ok')return;
+  const messages={taken:'This spot is already taken. Choose another.',duplicate:'Verification expired. Please try again.',rate_limit:'Too many ornaments. Please wait a minute.',verification_failed:'Verification failed. Please try again.',verification_unavailable:'Verification unavailable. Please try again shortly.',invalid_data:'Could not publish this ornament.'};
+  const err=new Error(messages[result.code]||'Could not save your ornament. Reload to check.');
+  err.retryPlacement=Object.prototype.hasOwnProperty.call(messages,result.code);throw err;
+ } catch(err){
+  if(!verifyCancel.hidden)err.retryPlacement=true;
+  throw err;
+ } finally {
+  if(widget!==null)try{api.remove(widget)}catch{}
+  turnstileBox.replaceChildren();verifyCancel.onclick=null;turnstileDialog.oncancel=null;turnstileDialog.close();
+ }
+}
+
 let busy=false,version=0, syncing=false;
 async function sync(force=false){
  if(syncing||busy||placing||editing!=null||(!force&&$('#tip').style.display==='block'))return;
@@ -5418,14 +5508,18 @@ async function sync(force=false){
  }finally{syncing=false}
 }
 async function save(i,old){
- const o=orn[i];busy=true;version++;document.body.style.pointerEvents='none';
+ if(busy)return;
+ const o=orn[i];busy=true;version++;let retryPlacement=false;
  try{
- if(old!=null||!o)throw Error('Published ornaments are permanent');
- const r=await fetch(endpoint,{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify({slot:i,ornament_type:o.type,color:o.color,wish:o.text||'',x:0,y:0})});
- if(!r.ok)throw Error(r.status===409?'This spot is already taken':'Could not save the ornament');
- o.country='the community';toast('Ornament saved');
- }catch(e){if(old==null){orn[i]=null;rebuildAt(i);count()}toast(e.message)}
- finally{busy=false;document.body.style.pointerEvents='';try{await sync(true)}catch{toast('Offline. Reload to check your changes')}}
+  if(old!=null||!o)throw Error('Published ornaments are permanent');
+  await verifyAndPost(i,o);
+  o.country='the community';toast('Ornament saved');
+ }catch(e){if(old==null){orn[i]=null;rebuildAt(i);count();retryPlacement=!!e.retryPlacement}toast(e.message)}
+ finally{
+  busy=false;
+  try{await sync(true)}catch{toast('Offline. Reload to check your changes');retryPlacement=false}
+  if(retryPlacement&&!placing&&$('#panel').classList.contains('off'))startPlacing();
+ }
 }
 
 /* ===== Cámara de ascensor y bucle ===== */
