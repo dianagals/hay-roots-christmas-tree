@@ -182,6 +182,14 @@ body #hero p{max-width:100%;margin:12px auto 0;font-size:clamp(13px,1.3vw,17px);
 html,body,button,input,textarea,select{font-family:'Questrial',Arial,sans-serif!important}
 
 body.day #hero p { background: rgba(255,255,255,0.82) !important; color: #17212b !important; border: 1px solid rgba(255,255,255,0.65); }
+
+body #alt{display:flex;position:absolute;left:8px;right:auto;top:30%;height:40%;width:32px;background:transparent;z-index:3;align-items:center;justify-content:center;pointer-events:auto}
+#heightSlider{writing-mode:vertical-lr;direction:rtl;width:28px;height:100%;margin:0;accent-color:#172334;touch-action:none;cursor:ns-resize}
+#altd{display:none}
+#wishExplore{position:absolute;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;padding:4px;background:#fffffff0;border-radius:28px;box-shadow:0 2px 12px #0002;white-space:nowrap}
+#wishExplore button{border:0;background:transparent;color:#172334;font:14px Questrial,Arial,sans-serif;min-height:40px;padding:0 12px;cursor:pointer;touch-action:manipulation;border-radius:24px}
+#wishExplore button[hidden]{display:none}#wishExplore button:disabled{opacity:.35}body:has(#plus.off) #wishExplore,body:has(#plus.off) #alt,body:has(#panel:not(.off)) #wishExplore,body:has(#panel:not(.off)) #alt{display:none}
+@media(max-width:480px){#wishExplore{bottom:calc(82px + env(safe-area-inset-bottom))}#wishExplore button{font-size:12px;padding:0 9px}}
 </style>
 <style id="hide-brand-counter">header, #count { display: none !important; }</style>
 <style>#plus{display:grid;place-items:center;padding:0;line-height:1}#plus svg{display:block;pointer-events:none}#plus.off{display:none!important}#types button{overflow-wrap:anywhere;line-height:1.15}</style>
@@ -201,6 +209,20 @@ body:has(#plus.off) #dock{display:none!important}
 <style id="hr-subtitle-transparent">
 body #hero p, body.day #hero p, body:not(.day) #hero p { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; padding: 0 !important; }
 </style>
+<style id="hr-natural-navigation">
+#dragGuide{position:absolute;z-index:8;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;padding:9px 14px;border:1px solid #ffffff85;border-radius:20px;background:#ffffffc9;backdrop-filter:blur(16px) saturate(135%);-webkit-backdrop-filter:blur(16px) saturate(135%);color:#152338;box-shadow:0 6px 25px #0e1e3222;text-align:center;white-space:nowrap;font:14px/1.2 Questrial,Arial,sans-serif}
+#dragGuide.visible{opacity:1;transform:translateY(0)}#dragGuide small{display:block;font:11px/1.3 Questrial,Arial,sans-serif;color:#465262;margin-top:3px}
+body:not(.interaction-near) #alt{opacity:0;visibility:hidden;pointer-events:none}
+body.interaction-near #alt{opacity:1;visibility:visible;pointer-events:auto}
+body #alt{transition:opacity .3s;left:8px;top:27%;height:43%;width:34px;border-radius:24px;background:#ffffff92;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#heightSlider{width:26px;height:calc(100% - 20px)}
+body:has(#plus.off) #dragGuide{display:none!important}
+body #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
+@media(max-width:480px){body #hint{bottom:calc(137px + env(safe-area-inset-bottom))}}
+#c canvas{cursor:grab;touch-action:none;overscroll-behavior:contain}
+@media(pointer:coarse){#dragGuide{max-width:calc(100% - 88px);white-space:normal}}
+@media(prefers-reduced-motion:reduce){#dragGuide,#alt{transition:none}}
+</style>
 </head>
 <body><button id="snap" aria-label="Take a Story photo" title="Take a Story photo" disabled><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6.5h4L9 4h6l2 2.5h4q1 0 1 2V18q0 2-2 2H4q-2 0-2-2V8.5q0-2 1-2Z"/><circle cx="12" cy="13" r="4.3"/></svg></button>
 <dialog id="post" aria-label="Your Christmas postcard"><div class="top"><strong>Your postcard</strong><small>STORY · 9:16</small><button aria-label="Close postcard" id="dismiss">×</button></div>
@@ -218,7 +240,8 @@ body #hero p, body.day #hero p, body:not(.day) #hero p { background: none !impor
 <div id="dock" role="group" aria-label="Tree controls"><button id="free"><b aria-hidden="true">⌖</b>Find a spot</button><button id="left" aria-label="Rotate left"><b>↶</b>Rotate</button><button id="plus" title="Add an ornament" aria-label="Add an ornament"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="right" aria-label="Rotate right"><b>↷</b>Rotate</button><button id="view">Zoom in</button></div>
 <div id="c"></div><div id="flurry" aria-hidden="true"></div>
 <div class="pill" id="count"></div>
-<div id="alt"><i id="altd"></i></div>
+<div id="dragGuide" aria-hidden="true"><span>Drag to interact</span><small>Rotate &amp; explore the tree</small></div><div id="alt"><i id="altd"></i><input id="heightSlider" type="range" min="0" max="1000" value="0" aria-label="Navigate tree height"></div>
+<div id="wishExplore" role="group" aria-label="Explore wishes"><button id="wishPrev" aria-label="Previous wish" hidden>‹</button><button id="wishRandom">Explore wishes</button><button id="wishNext" aria-label="Next wish" hidden>›</button><button id="wishPhoto" aria-label="Take Story photo" hidden>◎</button><button id="wishClose" aria-label="Close wishes" hidden>×</button></div>
 <div id="hint">Swipe to explore · Tap + to decorate</div>
 
 <section class="sheet off" id="panel">
@@ -5198,7 +5221,7 @@ function guideJump(){
  let h=hooks[best],a=h.th+tree.rotation.y;spin=Math.atan2(-Math.sin(a),Math.cos(a));tgtY=h.y-S*.6;goal=1.1
 }
 $('#jump').onclick=guideJump;
-function startPlacing(){zoomTo(Math.max(1,goal));zoom=goal;$("#plus").classList.add("off");placing=true;pr.render(ps,pc);$('#handle').getContext('2d').clearRect(0,0,60,60);$('#handle').getContext('2d').drawImage(pr.domElement,0,0,60,60);target=-1;ghost=build(cfg);ghost.visible=false;tree.add(ghost);$('#panel').classList.add('off');$('#bar').classList.remove('off');guideCanvas.hidden=false;lastGuide="";hideTip()}
+function startPlacing(){tiltGoal=tilt=0;dismissGuide();zoomTo(Math.max(1,goal));zoom=goal;$("#plus").classList.add("off");placing=true;pr.render(ps,pc);$('#handle').getContext('2d').clearRect(0,0,60,60);$('#handle').getContext('2d').drawImage(pr.domElement,0,0,60,60);target=-1;ghost=build(cfg);ghost.visible=false;tree.add(ghost);$('#panel').classList.add('off');$('#bar').classList.remove('off');guideCanvas.hidden=false;lastGuide="";hideTip()}
 function stopPlacing(){dirty=true;placing=false;if(moving!=null){orn[moving].hidden=false;rebuildAt(moving);moving=null}if(ghost){tree.remove(ghost);ghost=null}target=-1;endPlacement();$('#bar').classList.add('off');$('#plus').classList.remove('off')}
 $('#go').addEventListener('click',()=>{if(editing!=null){saveEdit()}else startPlacing()});
 $('#cancel').addEventListener('click',stopPlacing);$('#cedit').addEventListener('click',closePanel);
@@ -5233,72 +5256,147 @@ function showTip(i,e){
   selected=i;dirty=true;captionFrame()}
 const clampY=y=>Math.max(camMin,Math.min(camMax,y));
 const maxZoom=1.76;let zoom=0,goal=0,spin=0,contacts=new Map(),pinch=0;
+const enterZoom=.86, maxTilt=Math.PI*0.30;
+let tilt=0,tiltGoal=0,pinchMid=null,dragGuideSeen=false,guideUntil=0,guideTimer=0,navPointer=null,gestureWasPinch=false;
+const guide=$('#dragGuide'), reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function positionGuide(){
+ const w=stage.clientWidth,h=stage.clientHeight,gw=guide.offsetWidth,gh=guide.offsetHeight;
+ const p=navPointer;
+ const x=p&&p.kind==='mouse'?p.x+18:(w-gw)/2;
+ const y=p&&p.kind==='mouse'?p.y+20:h*.26;
+ guide.style.left=Math.max(8,Math.min(w-gw-8,x))+'px';
+ guide.style.top=Math.max(8,Math.min(h-gh-110,y))+'px';
+}
+function dismissGuide(){clearTimeout(guideTimer);guide.classList.remove('visible');guideUntil=0}
+function revealGuide(){
+ if(dragGuideSeen||placing||!$('#panel').classList.contains('off'))return;
+ dragGuideSeen=true;guideUntil=performance.now()+4600;
+ guide.querySelector('small').textContent=navPointer?.kind==='touch'?'Pinch to zoom · Two fingers to tilt':'Scroll to zoom · Shift + drag to tilt';
+ positionGuide();guide.classList.add('visible');guideTimer=setTimeout(dismissGuide,4600);
+}
+function cancelWishNavigation(){if(wishPos!==-1){wishPos=-1;wishControls(false)}hideTip()}
+function setZoomGoal(z){
+ goal=Math.min(maxZoom,Math.max(placing?1:0,z));
+ $('#hint').style.opacity=0;$('#view').textContent=goal>.02?'Landscape':'Zoom in';
+ if(goal<enterZoom){tiltGoal=0;dismissGuide()}
+ dirty=true;
+}
+function startGesture(){
+ spin=0;tgtY=camY;tiltGoal=tilt;
+}
+function moveTree(dx,dy,tilting=false){
+ const h=Math.max(1,stage.clientHeight);
+ const surface=RAD(camY),depth=Math.max(8,camera.position.z-surface);
+ const units=2*Math.tan(camera.fov*Math.PI/360)*depth/(Math.max(1,camera.zoom)*h);
+ const turn=Math.max(.0037,Math.min(.013,units/Math.max(3,surface)));
+ // A positive horizontal drag brings the front of the tree to the right.
+ const rotation=dx*turn;tree.rotation.y+=rotation*.88;spin+=rotation*.12;
+ if(tilting){tiltGoal=Math.max(0,Math.min(maxTilt,tiltGoal+dy*.004));dirty=true;return}
+ // The object follows the finger: camera up = scene down.
+ const delta=dy*Math.max(units,17/h);
+ const next=clampY(tgtY+delta);
+ if(!placing&&next===camMax&&delta>0&&tgtY>=camMax-.05)tiltGoal=Math.min(maxTilt,tiltGoal+dy*.003);
+ else if(dy<0&&tiltGoal>0&&camY>camMax-8)tiltGoal=Math.max(0,tiltGoal+dy*.004);
+ tgtY=next;camY=clampY(camY+(tgtY-camY)*.88);dirty=true;
+}
+function pinchCenter(){const [a,b]=[...contacts.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+
 const spread=()=>{let [a,b]=[...contacts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
-function zoomTo(z){goal=Math.min(maxZoom,Math.max(placing?1:0,z));hideTip();$('#hint').style.opacity=0;$('#view').textContent=goal>.02?'Landscape':'Zoom in'}
+function zoomTo(z){cancelWishNavigation();setZoomGoal(z)}
 function fly(d){hideTip();
  if(goal>1.001&&d>0&&goal<maxZoom)zoomTo(goal+d/680);else if(goal>1.001&&d<0)zoomTo(Math.max(1,goal+d/680));else if(goal>=.999&&d>0&&tgtY<camMax)tgtY=clampY(tgtY+d*.045);
  else if(goal>=.999&&d<0&&tgtY>camMin+.01)tgtY=clampY(tgtY+d*.045);
  else zoomTo(goal+d/680)
 }
+const heightSlider=$('#heightSlider');
+heightSlider.addEventListener('input',()=>{cancelWishNavigation();dismissGuide();spin=0;tiltGoal=0;setZoomGoal(Math.max(1,goal));tgtY=clampY(camMin+(camMax-camMin)*Number(heightSlider.value)/1000);dirty=true});
+let wishOrder=[],wishPos=-1;
+function wishControls(open){for(const id of ['wishPrev','wishNext','wishPhoto','wishClose'])$('#'+id).hidden=!open;$('#wishRandom').textContent=open?'Random wish':'Explore wishes';$('#wishPrev').disabled=wishPos<=0;$('#wishNext').disabled=wishPos>=wishOrder.length-1}
+function shuffleWishes(){wishOrder=orn.map((o,i)=>o&&!o.hidden&&o.text?.trim()?i:-1).filter(i=>i>=0);for(let j=wishOrder.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[wishOrder[j],wishOrder[k]]=[wishOrder[k],wishOrder[j]]}wishPos=-1}
+function visitWish(pos){const i=wishOrder[pos];if(i==null||!orn[i]?.text?.trim())return;wishPos=pos;focusToy(i);showTip(i);wishControls(true)}
+$('#wishRandom').onclick=()=>{if(placing)return;if(wishPos<0||wishPos>=wishOrder.length-1){const prev=wishOrder[wishPos];shuffleWishes();if(wishOrder.length>1&&wishOrder[0]===prev)[wishOrder[0],wishOrder[1]]=[wishOrder[1],wishOrder[0]]}if(!wishOrder.length){toast('No wishes yet. Be the first!');return}visitWish(wishPos+1)};
+$('#wishPrev').onclick=()=>visitWish(wishPos-1);$('#wishNext').onclick=()=>visitWish(wishPos+1);
+$('#wishClose').onclick=()=>{hideTip();wishPos=-1;wishControls(false)};
+$('#wishPhoto').onclick=()=>{if(selected!==wishOrder[wishPos]){toast('Select a wish first');return}if(Math.abs(spin)>.025||Math.abs(zoom-goal)>.025||Math.abs(camY-tgtY)>.3){toast('Wait for the camera to settle');return}$('#snap').click()};
 function focusToy(i){
  const h=hooks[i],a=h.th+tree.rotation.y;
- spin=Math.atan2(-Math.sin(a),Math.cos(a));tgtY=h.y-S*.7;zoomTo(maxZoom);selected=i
+ spin=Math.atan2(-Math.sin(a),Math.cos(a));tgtY=clampY(h.y-S*.7);tiltGoal=0;hideTip();setZoomGoal(maxZoom);selected=i
 }
 $('#zin').onclick=()=>selected>=0?focusToy(selected):zoomTo(goal+.22);$('#zout').onclick=()=>zoomTo(goal-.22);
-$('#left').onclick=()=>spin-=.42;$('#right').onclick=()=>spin+=.42;
+$('#left').onclick=()=>{cancelWishNavigation();spin-=.42;dirty=true};$('#right').onclick=()=>{cancelWishNavigation();spin+=.42;dirty=true};
 function interruption(){
- contacts.clear();clearGrab()
+ contacts.clear();pinchMid=null;gestureWasPinch=false;clearGrab()
 }
 window.addEventListener('blur',interruption);
 el.addEventListener('contextmenu',e=>e.preventDefault());
 el.addEventListener('pointerdown',e=>{
  if(e.button!==0)return;
+ navPointer={x:e.clientX,y:e.clientY,kind:e.pointerType};dismissGuide();
  el.setPointerCapture(e.pointerId);contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(contacts.size>=2){clearGrab();pinch=spread();return}
- clearGrab();hideTip();activeId=e.pointerId;origin=drag={x:e.clientX,y:e.clientY};moved=0;mode='pending';
- spin=0;tgtY=camY;
- if(!placing&&!overview){
- const i=nearest(e,false,Math.max(.062,S*.8*camera.zoom/Math.max(8,camera.position.z-RAD(camY))));
- if(i>=0&&orn[i]?.country==='You')holdTimer=setTimeout(()=>{
- if(activeId===e.pointerId&&mode==='pending'&&orn[i]?.country==='You'&&!placing){beginMove(i);carry(e)}
- },360)
- }
+ if(contacts.size>=2){clearGrab();gestureWasPinch=true;pinch=spread();pinchMid=pinchCenter();startGesture();return}
+ gestureWasPinch=false;clearGrab();cancelWishNavigation();activeId=e.pointerId;origin=drag={x:e.clientX,y:e.clientY};mode='pending';
+ startGesture();
 });
 el.addEventListener('pointermove',e=>{
- if(contacts.has(e.pointerId))contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(contacts.size>=2){let n=spread();zoomTo(goal+Math.log(Math.max(1,n)/Math.max(1,pinch))*.64);pinch=n;return}
+ navPointer={x:e.clientX,y:e.clientY,kind:e.pointerType};
+ if(guideUntil&&!contacts.size)positionGuide();
+ if(!contacts.has(e.pointerId))return;
+ contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(contacts.size>=2){
+   const n=spread(),mid=pinchCenter(),logRatio=Math.log(Math.max(1,n)/Math.max(1,pinch));
+   cancelWishNavigation();setZoomGoal(goal+logRatio*.92);
+   if(pinchMid&&zoom>=enterZoom&&!placing){const dx=mid.x-pinchMid.x,dy=mid.y-pinchMid.y;
+     if(Math.abs(logRatio)<.045)moveTree(dx,dy,true);
+   }
+   pinch=n;pinchMid=mid;return
+ }
  if(e.pointerId!==activeId)return;
  if(mode==='carry'){ptr={x:e.clientX,y:e.clientY};return}
  if(!drag)return;
  const x=e.clientX,y=e.clientY;
  if(mode==='pending'){
- let dx=x-origin.x,dy=y-origin.y;
- if(Math.hypot(dx,dy)<(e.pointerType==='mouse'?5:10))return;
- clearTimeout(holdTimer);mode=Math.abs(dx)>Math.abs(dy)?'rotate':(goal<.999?'zoom':'lift');el.style.cursor='grabbing'
+   if(Math.hypot(x-origin.x,y-origin.y)<(e.pointerType==='mouse'?3:5))return;
+   clearTimeout(holdTimer);dismissGuide();
+   // Only the overview uses the opening swipe to enter. No axis lock when close.
+   mode=goal<enterZoom&&!placing&&Math.abs(y-origin.y)>=Math.abs(x-origin.x)?'approach':'navigate';
+   el.style.cursor='grabbing';
  }
  const dx=x-drag.x,dy=y-drag.y;drag={x,y};
- const ratio=.77*Math.max(8,camera.position.z-RAD(camY))/(camera.zoom*el.clientHeight);
- if(mode==='rotate')tree.rotation.y+=dx*(zoom>=.99?Math.min(.01,ratio/Math.max(3,RAD(camY))):.006);
- if(mode==='zoom')zoomTo(goal-dy/(el.clientHeight*.62));
- if(mode==='lift'){tgtY=clampY(tgtY-dy*ratio*1.25);camY=tgtY}
+ if(mode==='approach'){
+   setZoomGoal(Math.min(1,goal-dy/(Math.max(250,stage.clientHeight)*.43)));
+   if(goal>=enterZoom)setZoomGoal(1)
+ }else if(mode==='navigate')moveTree(dx,dy,!placing&&e.shiftKey&&zoom>=enterZoom);
 });
 el.addEventListener('pointercancel',interruption);
-el.addEventListener('lostpointercapture',e=>{if(activeId===e.pointerId)interruption()});
+el.addEventListener('lostpointercapture',e=>{if(contacts.has(e.pointerId))interruption()});
 el.addEventListener('pointerup',e=>{
- contacts.delete(e.pointerId);if(activeId!==e.pointerId)return;clearTimeout(holdTimer);
- const tap=mode==='pending'&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)<12;
- if(placing&&(mode==='carry'||tap)){
- layoutSpots();
- if(mode==='carry'&&e.clientY>=$('#bar').getBoundingClientRect().top)target=-1;
- else aim(e.clientX,e.clientY-(tap?0:offset),tap);
- if(target>=0)confirmHang();
- else toast('Choose an available circle')
- }else if(tap){
- if(overview)view(false);else{let i=nearest(e,false,Math.max(.062,S*.8*camera.zoom/Math.max(8,camera.position.z-RAD(camY))));if(i>=0)showTip(i,e);else hideTip()}
+ const wasMulti=contacts.size>=2;contacts.delete(e.pointerId);
+ if(wasMulti){
+   pinchMid=null;
+   if(contacts.size===1){const [id,p]=contacts.entries().next().value;activeId=id;origin=drag={...p};mode='navigate';el.style.cursor='grabbing'}
+   else clearGrab();
+   return
  }
- clearGrab()
+ if(activeId!==e.pointerId)return;clearTimeout(holdTimer);
+ const tap=!gestureWasPinch&&mode==='pending'&&origin&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)<12;
+ if(placing&&(mode==='carry'||tap)){
+   layoutSpots();
+   if(mode==='carry'&&e.clientY>=$('#bar').getBoundingClientRect().top)target=-1;
+   else aim(e.clientX,e.clientY-(tap?0:offset),tap);
+   if(target>=0)confirmHang();else toast('Choose an available circle');
+ }else if(tap){
+   if(overview)view(false);else{let i=nearest(e,false,Math.max(.062,S*.8*camera.zoom/Math.max(8,camera.position.z-RAD(camY))));if(i>=0)showTip(i,e);else hideTip()}
+ }
+ gestureWasPinch=false;clearGrab();dirty=true;
 });
-el.addEventListener('wheel',e=>{e.preventDefault();let d=e.deltaY*(e.deltaMode===1?18:1);if(e.ctrlKey||e.metaKey)zoomTo(goal-d*.009);else if(!placing)fly(d);else tgtY=clampY(tgtY+d*.045)},{passive:false});
+el.addEventListener('wheel',e=>{
+ e.preventDefault();navPointer={x:e.clientX,y:e.clientY,kind:'mouse'};
+ const d=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?stage.clientHeight:1);
+ if(placing&&!e.ctrlKey&&!e.metaKey){tgtY=clampY(tgtY+d*.045);dirty=true;return}
+ cancelWishNavigation();
+ // Scroll down enters the tree; Ctrl/trackpad pinch retains native pinch direction.
+ setZoomGoal(goal+(e.ctrlKey||e.metaKey?-d*.006:d*.0022));
+},{passive:false});
 const online=true;
 const endpoint='https://gbufqtweztbddmhtupjp.supabase.co/rest/v1/ornaments';
 const apiKey='sb_publishable_uCJnWa0Ks8KRpwHNzVv8PA_3pvEhOGI';
@@ -5349,7 +5447,7 @@ function captionFrame(){
   const p=bounds(selected),w=tip.offsetWidth,h=tip.offsetHeight;
   const x=Math.min(W-w-8,Math.max(8,p.x-w/2));
   let above=p.foot+h+12>H-6;
-  tip.classList.toggle('above',above);tip.style.left=x+'px';tip.style.top=(above?p.y-h-11:p.foot+11)+'px';
+  tip.classList.toggle('above',above);tip.style.left=x+'px';tip.style.top=Math.max(8,Math.min(H-h-145,above?p.y-h-11:p.foot+11))+'px';
   tip.style.setProperty('--pin',Math.max(16,Math.min(w-16,p.x-x))+'px')
  }else if(!overview&&!placing&&$('#panel').classList.contains('off')&&zoom>.88){
  const [a,b]=band(camY-9,camY+10),candidates=[],taken=[];
@@ -5373,7 +5471,7 @@ function captionFrame(){
  }
  for(let k=used;k<notes.length;k++)notes[k].hidden=true
 }
-function view(v){if(v&&placing)return;zoomTo(v?0:1);if(v)tgtY=camMin+3}
+function view(v){if(v&&placing)return;tiltGoal=0;zoomTo(v?0:1);if(v)tgtY=camMin+3}
 $('#view').onclick=()=>view(goal>.02);
 $('#free').onclick=()=>{spin=0;let start=Math.floor(Math.random()*NMAX);for(let k=0;k<NMAX;k++){let i=(start+k)%NMAX;if(!orn[i]){view(false);tree.rotation.y=-hooks[i].th;camY=tgtY=hooks[i].y;return}}toast('Tree is full')};
 let last=performance.now();
@@ -5395,10 +5493,10 @@ function closeDetail(){
 }
 function loop(now){requestAnimationFrame(loop);
 const panelVisible=!$('#panel').classList.contains('off');
-const frame=[zoom.toFixed(4),camY.toFixed(3),tree.rotation.y.toFixed(4),goal,tgtY,spin.toFixed(4),innerWidth,innerHeight].join('/');
-if(!dirty&&!placing&&!panelVisible&&prevFrame===frame&&Math.abs(goal-zoom)<.0002&&Math.abs(tgtY-camY)<.005&&Math.abs(spin)<.0002)return;
+const frame=[zoom.toFixed(4),camY.toFixed(3),tree.rotation.y.toFixed(4),tilt.toFixed(4),tiltGoal,goal,tgtY,spin.toFixed(4),innerWidth,innerHeight].join('/');
+if(!dirty&&!placing&&!panelVisible&&prevFrame===frame&&Math.abs(goal-zoom)<.0002&&Math.abs(tgtY-camY)<.005&&Math.abs(spin)<.0002&&Math.abs(tilt-tiltGoal)<.0002)return;
 prevFrame=frame;dirty=false;
-const dt=Math.min(.05,(now-last)/1000);last=now;
+const dt=Math.max(.001,Math.min(.05,(now-last)/1000));last=now;
   if(placing&&mode==='carry'&&ptr){
  const x=ptr.x,y=ptr.y-offset,H=stage.clientHeight,W=stage.clientWidth;
  const scale=Math.max(8,camera.position.z-RAD(camY))/camera.zoom;
@@ -5407,12 +5505,20 @@ const dt=Math.min(.05,(now-last)/1000);last=now;
  const side=x<22?1:x>W-22?-1:0;
  tree.rotation.y+=side*dt*Math.min(.6,.32*scale/Math.max(4,RAD(camY)))
  }
-  camY+=(tgtY-camY)*Math.min(1,dt*6);
-  let ease=1-Math.exp(-dt*8);
+  const follow=1-Math.exp(-dt*(activeId!=null?22:9));
+ camY+=(tgtY-camY)*follow;
+ let ease=reducedMotion?1:1-Math.exp(-dt*10);
  zoom+=(goal-zoom)*ease;tree.rotation.y+=spin*ease;spin*=1-ease;
+ tilt+=(tiltGoal-tilt)*ease;
  let q=Math.min(1,zoom),near=Math.max(8,15-(zoom-q)*21),far=Math.max(289,125/camera.aspect);
  let z=near*Math.pow((far-RAD(camY))/near,1-q)+RAD(camY), y=62+(camY-62)*q;
- camera.zoom=1+Math.max(0,zoom-1.32)*2.65;camera.updateProjectionMatrix();camera.position.set(0,y,z);camera.lookAt(0,y,0);
+ camera.zoom=1+Math.max(0,zoom-1.32)*2.65;camera.updateProjectionMatrix();
+ const pitch=Math.max(0,tilt)*Math.max(0,(q-.7)/.3), eff=Math.min(maxTilt,pitch);
+ const pivot=Math.min(RAD(camY),z-8),distance=z-pivot;
+ if(eff>.0001){camera.position.set(0,y+distance*Math.sin(eff),pivot+distance*Math.cos(eff));camera.lookAt(0,y,pivot)}
+ else{camera.position.set(0,y,z);camera.lookAt(0,y,0)}
+ const isNear=zoom>=enterZoom;document.body.classList.toggle('interaction-near',isNear);
+ if(isNear&&!dragGuideSeen&&!placing&&contacts.size===0)revealGuide();
  overview=zoom<.78;
  document.body.classList.toggle('near',zoom>.055);
  $('#land').style.transform='scale('+(1+.23*q)+')';
@@ -5421,7 +5527,7 @@ const dt=Math.min(.05,(now-last)/1000);last=now;
  $('#zin').disabled=goal>=maxZoom-.0001;$('#zout').disabled=goal<=0;
   if(Math.abs(angle-tree.rotation.y)>.1){angle=tree.rotation.y;rebuildAll()}camera.updateMatrixWorld();closeDetail();captionFrame();dots.visible=overview;chunks.forEach((ch,c)=>{if(!ch)return;const y0=hooks[c*CH].y,y1=hooks[Math.min(NMAX,(c+1)*CH)-1].y,v=!overview&&y1>=camY-BH-4&&y0<=camY+BH+4;for(const k in ch.m)ch.m[k].forEach(x=>{if(x)x.visible=v})});
   if(placing)drawSpots();
-  $('#altd').style.top=(100-(camY-camMin)/(camMax-camMin)*100)+'%';
+  $('#altd').style.top=(100-(camY-camMin)/(camMax-camMin)*100)+'%';if(!heightSlider.matches(':active'))heightSlider.value=Math.round(1000*(camY-camMin)/Math.max(1,camMax-camMin));
   if(pg)pg.rotation.y=.27*Math.sin(now*.001);
   garland.material.size=4.7-3.85*q;renderer.render(scene,camera);if(!$("#panel").classList.contains("off"))pr.render(ps,pc)}
 const post=$('#post'),snap=$('#snap'),photo=$('#photo'),send=$('#send'),download=$('#download'),statusLine=$('#status');
